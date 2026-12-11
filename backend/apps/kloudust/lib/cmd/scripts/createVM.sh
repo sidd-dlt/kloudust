@@ -99,8 +99,9 @@ if [ "$DONT_CACHE_IMAGE" == "true" ]; then
 elif [ ! -f "$INSTALL_PATH" ]; then
     printf "VM install disk not found cached locally. Downloading first.\n"
     # download aside then rename, the catalog may be shared and another host may be caching the same image
-    if ! curl $INSTALL_URI > "$INSTALL_PATH.kdtmp.$$" || ! mv -f "$INSTALL_PATH.kdtmp.$$" "$INSTALL_PATH"; then
-        rm -f "$INSTALL_PATH.kdtmp.$$"; exitFailed; fi
+    TMP_PATH=`mktemp "$INSTALL_PATH.kdtmp.XXXXXX"` || exitFailed
+    if ! curl $INSTALL_URI > "$TMP_PATH" || ! chmod 644 "$TMP_PATH" || ! mv -f "$TMP_PATH" "$INSTALL_PATH"; then
+        rm -f "$TMP_PATH"; exitFailed; fi
 fi
 
 printf "Creating VM $NAME\n"
